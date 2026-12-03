@@ -1,24 +1,36 @@
 version: 2
+
+# Patch and minor updates never share a group: only all-patch pull requests are auto-merged.
+# Majors stay ungrouped, one pull request each.
 updates:
   - package-ecosystem: "composer"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     groups:
-      symfony:
-        patterns:
-          - "symfony/*"
-        exclude-patterns:
-          - "symfony/ux-*"
-          - "symfony/stimulus-bundle"
       symfony-ux:
         patterns:
           - "symfony/ux-*"
           - "symfony/stimulus-bundle"
-      doctrine:
-        patterns:
-          - "doctrine/*"
+      patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["patch"]
+      minor:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor"]
+      security-patch:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["patch"]
+      security-minor:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["minor"]
     commit-message:
       prefix: "build(deps)"
       prefix-development: "build(deps-dev)"
@@ -28,13 +40,18 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      all:
+        patterns: ["*"]
     commit-message:
       prefix: "build(deps)"
 
   - package-ecosystem: "gitsubmodule"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     commit-message:
       prefix: "build(deps)"
@@ -44,5 +61,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      all:
+        patterns: ["*"]
     commit-message:
       prefix: "ci(deps)"
