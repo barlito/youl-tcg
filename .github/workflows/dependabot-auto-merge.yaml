@@ -16,3 +16,4 @@ jobs:
     with:
       required-workflows: ci.yaml
       dispatch-after-merge: ci.yaml
+      transitive-update-types: version-update:semver-minor
