@@ -7,7 +7,15 @@ on:
 permissions: {}
 
 jobs:
+  require-ci:
+    permissions:
+      actions: read
+    uses: barlito/ci/.github/workflows/require-ci.yaml@v1
+    with:
+      workflows: ci.yaml
+
   release:
+    needs: require-ci
     permissions:
       contents: read
       packages: write

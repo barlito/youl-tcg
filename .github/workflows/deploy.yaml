@@ -7,11 +7,24 @@ on:
         description: Full stack deploy (applies all of docker-compose-prod.yml, rolling update with rollback) instead of the image update only
         type: boolean
         default: false
+      skip-ci-check:
+        description: Emergency only, deploy without checking the CI of the tag
+        type: boolean
+        default: false
 
 permissions: {}
 
 jobs:
+  require-ci:
+    permissions:
+      actions: read
+    uses: barlito/ci/.github/workflows/require-ci.yaml@v1
+    with:
+      workflows: ci.yaml
+      skip: ${{ inputs.skip-ci-check }}
+
   deploy:
+    needs: require-ci
     permissions:
       contents: read
       deployments: write
