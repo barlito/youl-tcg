@@ -37,14 +37,14 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
 
     public function testARedeemableCodeRaisesNothing(): void
     {
-        $this->validator->validate($this->attempt($this->code()), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($this->code()), new RedeemableBoosterCode());
 
         $this->assertNoViolation();
     }
 
     public function testAnUnknownCodeIsRefused(): void
     {
-        $this->validator->validate($this->attempt(null), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt(null), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code n\'existe pas ou n\'est plus valide.')
             ->setCode(BoosterCodeRefusalEnum::UNKNOWN->value)
@@ -54,7 +54,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
 
     public function testARevokedCodeIsRefusedLikeAnUnknownOne(): void
     {
-        $this->validator->validate($this->attempt($this->code()->setDisabled(true)), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($this->code()->setDisabled(true)), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code n\'existe pas ou n\'est plus valide.')
             ->setCode(BoosterCodeRefusalEnum::UNKNOWN->value)
@@ -66,7 +66,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
     {
         $code = $this->code()->setMaxUses(1)->setAssignedTo(new DiscordUser()->setDiscordId(self::PLAYER_ID));
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->assertNoViolation();
     }
@@ -75,7 +75,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
     {
         $code = $this->code()->setMaxUses(1)->setAssignedTo(new DiscordUser()->setDiscordId(self::OTHER_PLAYER_ID));
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code n\'existe pas ou n\'est plus valide.')
             ->setCode(BoosterCodeRefusalEnum::UNKNOWN->value)
@@ -92,7 +92,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
         ;
         $code->incrementUses();
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code n\'existe pas ou n\'est plus valide.')
             ->setCode(BoosterCodeRefusalEnum::UNKNOWN->value)
@@ -104,7 +104,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
     {
         $code = $this->code()->setExpiresAt(new \DateTimeImmutable('2026-08-08 11:59:59', new \DateTimeZone('UTC')));
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code a expiré.')
             ->setCode(BoosterCodeRefusalEnum::EXPIRED->value)
@@ -116,7 +116,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
     {
         $this->alreadyRedeemed = true;
 
-        $this->validator->validate($this->attempt($this->code()->setMaxUses(100)), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($this->code()->setMaxUses(100)), new RedeemableBoosterCode());
 
         $this->buildViolation('Tu as déjà utilisé ce code.')
             ->setCode(BoosterCodeRefusalEnum::ALREADY_REDEEMED->value)
@@ -129,7 +129,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
         $code = $this->code()->setMaxUses(1);
         $code->incrementUses();
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code a déjà été utilisé au maximum.')
             ->setCode(BoosterCodeRefusalEnum::EXHAUSTED->value)
@@ -144,7 +144,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
             $code->incrementUses();
         }
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->assertNoViolation();
     }
@@ -154,7 +154,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
         $code = $this->code();
         $code->getBooster()->getExtension()->setStatus(ExtensionStatusEnum::DRAFT);
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code est valide, mais son pack n\'est pas encore disponible. Réessaie plus tard !')
             ->setCode(BoosterCodeRefusalEnum::NOT_AVAILABLE_YET->value)
@@ -166,7 +166,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
     {
         $this->drawable = false;
 
-        $this->validator->validate($this->attempt($this->code()), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($this->code()), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code est valide, mais son pack n\'est pas encore disponible. Réessaie plus tard !')
             ->setCode(BoosterCodeRefusalEnum::NOT_AVAILABLE_YET->value)
@@ -184,7 +184,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
         $code->incrementUses();
         $code->getBooster()->getExtension()->setStatus(ExtensionStatusEnum::DRAFT);
 
-        $this->validator->validate($this->attempt($code), new RedeemableBoosterCode());
+        $this->validator->validate($this->redemptionAttempt($code), new RedeemableBoosterCode());
 
         $this->buildViolation('Ce code a expiré.')
             ->setCode(BoosterCodeRefusalEnum::EXPIRED->value)
@@ -210,7 +210,7 @@ final class RedeemableBoosterCodeValidatorTest extends ConstraintValidatorTestCa
         );
     }
 
-    private function attempt(?BoosterCode $boosterCode): BoosterCodeRedemptionAttempt
+    private function redemptionAttempt(?BoosterCode $boosterCode): BoosterCodeRedemptionAttempt
     {
         return new BoosterCodeRedemptionAttempt(
             'ABCDEFGHJKLM',
