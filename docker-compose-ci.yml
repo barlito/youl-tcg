@@ -6,7 +6,7 @@ services:
             cache_from:
                 - type=gha,scope=php-dev
             cache_to:
-                - type=gha,scope=php-dev,mode=max,ignore-error=true
+                - ${CI_CACHE_TO_PHP:-type=gha,scope=php-dev,mode=max,ignore-error=true}
 
     db:
         container_name: ytcg_db
