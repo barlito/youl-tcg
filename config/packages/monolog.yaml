@@ -41,19 +41,22 @@ when@test:
                 type: test
                 level: info
                 channels: ["admin_api"]
+            request_spy:
+                type: test
+                level: debug
+                channels: ["request"]
 
 when@prod:
     monolog:
         handlers:
+            # JSON on stderr, like carapp: Loki reads the level from level_name.
+            # The console handler is dropped: it would print plain text on the
+            # same stream (messenger worker) and duplicate every warning.
             main:
                 type: stream
-                path: php://stdout
+                path: php://stderr
                 level: info
+                formatter: monolog.formatter.json
                 # deprecations are dev/CI concerns (phpunit failOnDeprecation is
-                # the guard rail) — in prod they only flood stdout on every hit
-                channels: ["!deprecation"]
-
-            console:
-                type: console
-                process_psr_3_messages: false
-                channels: ["!event", "!doctrine", "!deprecation"]
+                # the guard rail) — in prod they only flood the logs on every hit
+                channels: ["!event", "!deprecation"]
