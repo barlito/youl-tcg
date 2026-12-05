@@ -22,6 +22,14 @@ framework:
                 base_uri: '%env(YOUL_COIN_API_URL)%'
                 auth_bearer: '%env(YOUL_COIN_API_KEY)%'
 
+    # Scanner noise (404/405) is not an application error: keep it out of the
+    # error level; real exceptions still log at error/critical.
+    exceptions:
+        Symfony\Component\HttpKernel\Exception\NotFoundHttpException:
+            log_level: debug
+        Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException:
+            log_level: debug
+
     #esi: true
     #fragments: true
 
