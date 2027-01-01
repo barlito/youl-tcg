@@ -19,6 +19,7 @@ RUN install-php-extensions \
 	zip \
 	opcache \
     apcu \
+	gd \
 	pdo_pgsql
 
 ENV COMPOSER_HOME=/home/www/.composer
