@@ -108,7 +108,7 @@ final class CardComponentRenderingTest extends WebTestCase
             ->render('components/CardComponent.html.twig', ['card' => $card])
         ;
 
-        $this->assertStringContainsString('src="/uploads/cards/default_card.png"', $html);
+        $this->assertStringContainsString('src="/uploads/variants/full/default_card.png.webp"', $html);
         $this->assertStringContainsString("this.src='/images/default_card.png'", $html);
     }
 

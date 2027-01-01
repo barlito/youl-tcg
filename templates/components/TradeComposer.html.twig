@@ -287,7 +287,7 @@
             <span class="composer-recap__thumbs" aria-hidden="true">
                 {% for item in summary.items|slice(0, 4) %}
                     {% if item.entry.card %}
-                        <img class="card-thumb" src="{{ item.entry.card.imageName ? vich_uploader_asset(item.entry.card) : asset('images/default_card.png') }}" alt="" loading="lazy">
+                        <img class="card-thumb" src="{{ item.entry.card.imageName ? card_image(item.entry.card, 'thumb') : asset('images/default_card.png') }}" alt="" loading="lazy">
                     {% else %}
                         <span class="composer-recap__back" style="--back-color: var(--rarity-{{ item.entry.rarity.value }});"></span>
                     {% endif %}

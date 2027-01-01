@@ -374,7 +374,7 @@ docker exec $(docker ps --filter name="ytcg_php" -q) bin/console make:controller
 - `public/images/` = static, git-tracked, baked into the Docker image (holo/poke textures used by `holo-presets.css` and `FoilTextureEnum`, `card-back.svg`, `default_card.png`, `default_extension.png`). NEVER mount a volume over it: the volume would shadow the image content forever (a stale volume is exactly what made the cosmos textures 404 in prod).
 
 **VichUploaderBundle Mappings (all under `/public/uploads/`, served at `/uploads/{mapping}/{filename}`):**
-- `cards`: Main card artwork
+- `cards`: Main card artwork. Players get WebP variants (`card_image(card, 'thumb'|'full')` → `/uploads/variants/{variant}/{imageName}.webp`), written on the first request by `CardImageController`, then served by Caddy; never render the original in a player page
 - `masks`: Foil/holo masks
 - `foils`: Foil textures (per-card uploads only — the shared library uses the static `FoilTextureEnum` textures instead)
 - `boosters`: Booster images
